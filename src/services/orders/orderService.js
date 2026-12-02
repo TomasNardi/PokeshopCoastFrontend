@@ -100,6 +100,25 @@ export function createOrderService(repository) {
       return response?.token || token || null;
     },
 
+    /**
+     * El carrito cambió (en cualquier página): el recordatorio tiene que mostrar
+     * lo que quedó, y con el carrito vacío no sale.
+     * @returns {Promise<boolean>} false si el checkout ya no existe (el token se puede olvidar)
+     */
+    async syncPendingCheckoutItems({ token, items }) {
+      if (!token) return false;
+      try {
+        await repository.updatePendingCheckoutItems(
+          token,
+          (items || []).map((item) => ({ product_id: item.id, quantity: item.quantity }))
+        );
+        return true;
+      } catch (error) {
+        if (error?.status === 404) return false;
+        throw error;
+      }
+    },
+
     /** El link `?recuperar=<token>` del mail de recordatorio. */
     recoverCheckout: (token) => repository.recoverCheckout(token),
 

@@ -4,6 +4,7 @@ import { SessionProvider } from '@/components/auth/SessionProvider';
 import { NotificationsProvider } from '@/components/account/NotificationsProvider';
 import BackForwardRefresh from './BackForwardRefresh';
 import ConsoleSignature from './ConsoleSignature';
+import CartReminderSync from './CartReminderSync';
 
 export default function Providers({ children }) {
   return (
@@ -11,6 +12,7 @@ export default function Providers({ children }) {
       <NotificationsProvider>
         <BackForwardRefresh />
         <ConsoleSignature />
+        <CartReminderSync />
         {children}
         <Toaster
           position="bottom-right"

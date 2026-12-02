@@ -8,6 +8,7 @@ import { CUSTOMER_TOKEN_HEADER } from '../customer/customerRepository.http';
  *   verifyPayment({ payment_id, external_reference, ... }) → { status, order }
  *   validateDiscount(code) → { code, percent, fixed, min_order_total, expires_at }
  *   savePendingCheckout(payload) → { token }   (carrito abandonado: el recordatorio por mail)
+ *   updatePendingCheckoutItems(token, items) → { token, items }   (el carrito cambió; vacío = sin recordatorio)
  *   recoverCheckout(token) → { token, finished, items: [{product_id, quantity}], form, discount_code }
  *
  * @param {ReturnType<import('../http/httpClient').createHttpClient>} http
@@ -31,6 +32,8 @@ export function createHttpOrderRepository(http, { getCustomerToken = async () =>
     verifyPayment: (params) => http.post('/payments/verify/', params),
     validateDiscount: (code) => http.post('/payments/validate-discount/', { code }),
     savePendingCheckout: (payload) => http.post('/orders/pending-checkout/', payload),
+    updatePendingCheckoutItems: (token, items) =>
+      http.patch(`/orders/pending-checkout/${encodeURIComponent(token)}/`, { items }),
     recoverCheckout: (token) => http.get(`/orders/pending-checkout/${encodeURIComponent(token)}/`, { cache: 'no-store' }),
   };
 }

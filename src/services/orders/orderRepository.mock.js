@@ -40,6 +40,9 @@ export function createMockOrderRepository() {
     async savePendingCheckout(payload) {
       return { token: payload?.token || `mock-checkout-${Date.now()}` };
     },
+    async updatePendingCheckoutItems(token, items) {
+      return { token, items: items?.length || 0 };
+    },
     async recoverCheckout() {
       throw new ApiError('Este link ya no está disponible.', { status: 404 });
     },
