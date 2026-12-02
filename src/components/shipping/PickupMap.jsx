@@ -2,6 +2,9 @@ import { MapPin, Navigation } from 'lucide-react';
 import { PICKUP_POINT } from '@/config/site';
 
 const point = encodeURIComponent(PICKUP_POINT.mapQuery);
+// «Cómo llegar» abre el mismo lugar que muestra el mapa: la ruta armada por
+// dirección (maps/dir) caía en otro punto. Desde ahí Google Maps ofrece la ruta.
+const placeUrl = `https://www.google.com/maps/search/?api=1&query=${point}`;
 
 /**
  * Mini mapa del punto de retiro (Google Maps embebido, sin API key) y link
@@ -26,7 +29,7 @@ export default function PickupMap({ className = '' }) {
           </span>
         </p>
         <a
-          href={`https://www.google.com/maps/dir/?api=1&destination=${point}`}
+          href={placeUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 border border-black px-3 py-2 text-[11px] font-bold uppercase tracking-[0.1em] transition-colors hover:bg-black hover:text-white"
