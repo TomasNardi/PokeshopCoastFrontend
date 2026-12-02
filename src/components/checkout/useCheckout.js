@@ -11,6 +11,7 @@ import { cardSurchargePercent } from '@/domain/pricing';
 import { computeTotals, freeShippingStatus, subtotalOf } from '@/domain/cart';
 import { useCartStore } from '@/store/cartStore';
 import { useSession } from '@/components/auth/SessionProvider';
+import { readCheckoutToken as readToken, writeCheckoutToken as writeToken } from '@/services/orders/checkoutToken';
 import { forgetGuestEmail, rememberGuestEmail, rememberOrderClaim } from '@/domain/guestSignup';
 
 function reducer(state, action) {
@@ -34,26 +35,7 @@ function reducer(state, action) {
   }
 }
 
-// Token del checkout pendiente (carrito abandonado). Sobrevive recargas.
-const CHECKOUT_TOKEN_KEY = 'pokeshop:checkout-token';
 const SAVE_DELAY_MS = 1500;
-
-function readToken() {
-  try {
-    return window.localStorage.getItem(CHECKOUT_TOKEN_KEY) || null;
-  } catch {
-    return null;
-  }
-}
-
-function writeToken(token) {
-  try {
-    if (token) window.localStorage.setItem(CHECKOUT_TOKEN_KEY, token);
-    else window.localStorage.removeItem(CHECKOUT_TOKEN_KEY);
-  } catch {
-    /* sin storage: el recordatorio igual sale, solo no se reusa el token */
-  }
-}
 
 /**
  * Toda la lógica del checkout fuera de la vista. Los componentes de

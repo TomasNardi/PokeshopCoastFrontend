@@ -127,3 +127,25 @@ describe('orderService.savePendingCheckout (carrito abandonado)', () => {
     expect(payload.checkout_token).toBe('abc');
   });
 });
+
+describe('orderService.syncPendingCheckoutItems (el carrito cambió)', () => {
+  it('sin token no le pega al backend', async () => {
+    const repo = { updatePendingCheckoutItems: vi.fn() };
+    expect(await createOrderService(repo).syncPendingCheckoutItems({ token: null, items: [] })).toBe(false);
+    expect(repo.updatePendingCheckoutItems).not.toHaveBeenCalled();
+  });
+
+  it('manda el carrito como quedó, también vacío', async () => {
+    const repo = { updatePendingCheckoutItems: vi.fn().mockResolvedValue({}) };
+    const service = createOrderService(repo);
+    expect(await service.syncPendingCheckoutItems({ token: 'abc', items: [{ id: 7, quantity: 1 }] })).toBe(true);
+    expect(await service.syncPendingCheckoutItems({ token: 'abc', items: [] })).toBe(true);
+    expect(repo.updatePendingCheckoutItems).toHaveBeenNthCalledWith(1, 'abc', [{ product_id: 7, quantity: 1 }]);
+    expect(repo.updatePendingCheckoutItems).toHaveBeenNthCalledWith(2, 'abc', []);
+  });
+
+  it('checkout que ya no existe (404) → false para olvidar el token', async () => {
+    const repo = { updatePendingCheckoutItems: vi.fn().mockRejectedValue(Object.assign(new Error('x'), { status: 404 })) };
+    expect(await createOrderService(repo).syncPendingCheckoutItems({ token: 'abc', items: [] })).toBe(false);
+  });
+});
