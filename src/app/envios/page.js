@@ -39,7 +39,7 @@ export default function EnviosPage() {
         <section>
           <h2 className="mb-6 flex items-center gap-3 font-display text-2xl font-extrabold"><Package className="text-coast-red" /> Retiro en persona</h2>
           <p className="mb-4 max-w-2xl text-[14px] leading-relaxed text-coast-gray">
-            Sin costo, en Santa Clara del Mar. Elegí «Retiro en persona» en el checkout y coordinamos día y horario por WhatsApp.
+            Sin costo, en Calle 36 y 2, Santa Teresita. Elegí «Retiro en persona» en el checkout y coordinamos día y horario por WhatsApp.
           </p>
           <PickupMap className="max-w-2xl" />
         </section>
