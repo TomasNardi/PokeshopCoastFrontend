@@ -1,7 +1,7 @@
 import { MapPin, Navigation } from 'lucide-react';
 import { PICKUP_POINT } from '@/config/site';
 
-const point = `${PICKUP_POINT.lat},${PICKUP_POINT.lng}`;
+const point = encodeURIComponent(PICKUP_POINT.mapQuery);
 
 /**
  * Mini mapa del punto de retiro (Google Maps embebido, sin API key) y link

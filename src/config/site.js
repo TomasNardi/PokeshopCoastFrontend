@@ -28,14 +28,12 @@ export const CONTACT = Object.freeze({
 /** Punto de retiro en persona: lo usan el checkout, la página de envíos y la orden. */
 export const PICKUP_POINT = Object.freeze({
   street: 'Calle 36 y 2',
-  city: 'Santa Clara del Mar',
+  city: 'Santa Teresita',
   province: 'Buenos Aires',
-  // Coordenadas del mapa: hoy el centro de Santa Clara del Mar. Con el pin exacto (link de
-  // Google Maps del punto de retiro) se reemplazan acá y el mapa marca la esquina.
-  lat: -37.8359,
-  lng: -57.5063,
-  zoom: 14,
-  mapQuery: 'Santa Clara del Mar, Buenos Aires, Argentina',
+  // El mapa busca la esquina por dirección. Con el pin exacto (link de Google
+  // Maps del punto de retiro) se puede reemplazar por coordenadas.
+  zoom: 16,
+  mapQuery: 'Calle 36 y Calle 2, Santa Teresita, Buenos Aires, Argentina',
 });
 export const PICKUP_ADDRESS = `${PICKUP_POINT.street}, ${PICKUP_POINT.city} — coordinamos día y horario por WhatsApp`;
 
