@@ -5,7 +5,6 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { formatPrice } from '@/domain/money';
 import { BRANCH, HOME, PROVINCES, groupOptions } from '@/services/shipping/shippingMethods';
 import { CarrierMark } from './Brands';
-import PickupMap from '@/components/shipping/PickupMap';
 
 function Tabs({ value, onChange }) {
   const tab = (id, label, Icon) => (
@@ -226,9 +225,8 @@ export default function ShippingStep({ form, errors, setField, shipping, freeShi
         <div className="fade-up space-y-3">
           <div className="flex items-start gap-3 bg-uns-stage p-4 text-[13px] leading-relaxed">
             <Check size={18} className="mt-0.5 shrink-0 text-emerald-700" />
-            <p><strong>Sin costo.</strong> Retirás en Calle 36 y 2, Santa Teresita, coordinando antes día y horario por WhatsApp. Te escribimos apenas esté listo.</p>
+            <p><strong>Sin costo.</strong> Retirás en Santa Teresita. Te escribimos por WhatsApp apenas esté listo y coordinamos el lugar, día y horario.</p>
           </div>
-          <PickupMap />
         </div>
       ) : (
         <>

@@ -25,17 +25,16 @@ export const CONTACT = Object.freeze({
   hours: 'Lunes a sábados de 10 a 19 h',
 });
 
-/** Punto de retiro en persona: lo usan el checkout, la página de envíos y la orden. */
+/**
+ * Retiro en persona: solo la ciudad. No se publica un lugar puntual (el punto
+ * de encuentro se coordina por WhatsApp). Lo usan el checkout, la página de
+ * envíos y la orden.
+ */
 export const PICKUP_POINT = Object.freeze({
-  street: 'Calle 36 y 2',
   city: 'Santa Teresita',
   province: 'Buenos Aires',
-  // El mapa busca la esquina por dirección. Con el pin exacto (link de Google
-  // Maps del punto de retiro) se puede reemplazar por coordenadas.
-  zoom: 16,
-  mapQuery: 'Calle 36 y Calle 2, Santa Teresita, Buenos Aires, Argentina',
 });
-export const PICKUP_ADDRESS = `${PICKUP_POINT.street}, ${PICKUP_POINT.city} — coordinamos día y horario por WhatsApp`;
+export const PICKUP_ADDRESS = `${PICKUP_POINT.city}, ${PICKUP_POINT.province} — coordinamos lugar, día y horario por WhatsApp`;
 
 export const NAV_LINKS = [
   { label: 'Tienda', href: '/tienda' },
