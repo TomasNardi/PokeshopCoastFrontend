@@ -10,6 +10,14 @@
  */
 import { SITE } from './site';
 
+/**
+ * Etiqueta de Google Ads (gtag.js) del dueño: mide las conversiones de sus
+ * campañas. No tiene nada que ver con Search Console (eso es
+ * GOOGLE_SITE_VERIFICATION + public/googlec4d88a0b592d5be2.html).
+ * Vacío (NEXT_PUBLIC_GOOGLE_ADS_ID="") la apaga.
+ */
+export const GOOGLE_ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID ?? 'AW-18610187639';
+
 export const GOOGLE_SITE_VERIFICATION =
   process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || 'pjRWRMmnA-hucZfNeIzMod41RteeTt5oOoYs2R-Kpko';
 
