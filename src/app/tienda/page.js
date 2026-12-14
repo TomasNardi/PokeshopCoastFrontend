@@ -1,6 +1,6 @@
 import { Suspense, cache } from 'react';
 import { getServices } from '@/services/container';
-import { CATEGORIES, normalizeFilters } from '@/domain/catalog';
+import { CATEGORIES, emptyResultLinks, normalizeFilters } from '@/domain/catalog';
 import PageHeader from '@/components/ui/PageHeader';
 import { SkeletonText } from '@/components/ui/Skeleton';
 import ProductGrid from '@/components/product/ProductGrid';
@@ -46,7 +46,7 @@ async function Results({ queryKey }) {
   const page = await loadPage(queryKey);
   return (
     <>
-      <ProductGrid products={page.items} />
+      <ProductGrid products={page.items} emptyLinks={emptyResultLinks(Object.fromEntries(new URLSearchParams(queryKey)))} />
       <Pagination page={page.page} totalPages={page.totalPages} filters={page.filters} />
     </>
   );

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Check, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
-import { CATEGORIES, ORDERING_OPTIONS, splitValues, toggleValue } from '@/domain/catalog';
+import { CATEGORIES, ORDERING_OPTIONS, categoryChangeParams, splitValues, toggleValue } from '@/domain/catalog';
 import { LANGUAGES } from '@/domain/productTraits';
 import { getServices } from '@/services/container';
 import { signalNavigationStart } from '@/components/layout/NavigationProgress';
@@ -182,7 +182,7 @@ export default function ShopFilters() {
     <div className={`space-y-4 transition-opacity ${pending ? 'opacity-60' : ''}`}>
       <div className="flex flex-wrap items-center gap-2">
         {CATEGORIES.map((c) => (
-          <button key={c.slug} type="button" className={chip(params.get('category') === c.slug)} onClick={() => flag('category', c.slug)}>
+          <button key={c.slug} type="button" className={chip(params.get('category') === c.slug)} onClick={() => push(categoryChangeParams(params, c.slug))}>
             {c.name}
           </button>
         ))}

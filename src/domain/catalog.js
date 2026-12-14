@@ -33,6 +33,45 @@ export const CATEGORIES = [
   { slug: 'accesorios', name: 'Accesorios', blurb: 'Folios, sleeves y toploaders' },
 ];
 
+/**
+ * Lo que solo tiene sentido dentro de una categoría. Los links del menú son
+ * búsquedas dentro de una categoría (Accesorios → Carpetas = ?category=accesorios&search=carpeta):
+ * si al cambiar de categoría quedaran pegados, «Slabs» mostraría slabs que digan
+ * "carpeta" (ninguno). Orden, oferta y stock sí se mantienen.
+ */
+const CATEGORY_SCOPED_KEYS = ['search', 'set', 'rarity', 'condition', 'language', 'certification_entity', 'min_price', 'max_price', 'page'];
+
+/**
+ * Query string al tocar un chip de categoría: elige `slug` (o lo saca si ya
+ * estaba elegido) y limpia la búsqueda y los filtros de la categoría anterior.
+ */
+export function categoryChangeParams(current, slug) {
+  const next = new URLSearchParams(current?.toString() || '');
+  const turningOff = next.get('category') === slug;
+  for (const key of CATEGORY_SCOPED_KEYS) next.delete(key);
+  if (turningOff) next.delete('category');
+  else next.set('category', slug);
+  return next;
+}
+
+/**
+ * Salidas para cuando un filtro no trae nada: ver toda la categoría sin la
+ * búsqueda, o buscar lo mismo en todo el catálogo. Nunca una pantalla vacía sin salida.
+ */
+export function emptyResultLinks(filters = {}) {
+  const links = [];
+  const category = CATEGORIES.find((c) => c.slug === filters.category);
+  const narrowed = Object.keys(filters).some((k) => !['category', 'ordering', 'page'].includes(k));
+  if (category && narrowed) links.push({ label: `Ver todo ${category.name}`, href: `/tienda?category=${category.slug}` });
+  if (filters.search && (category || Object.keys(filters).some((k) => !['search', 'ordering', 'page'].includes(k)))) {
+    links.push({ label: `Buscar “${filters.search}” en todo el catálogo`, href: `/tienda?search=${encodeURIComponent(filters.search)}` });
+  }
+  if (!links.length && Object.keys(filters).some((k) => !['ordering', 'page'].includes(k))) {
+    links.push({ label: 'Ver todo el catálogo', href: '/tienda' });
+  }
+  return links;
+}
+
 /** Filtros de selección múltiple: viajan separados por coma (?rarity=Rare,Holo%20Rare). */
 export const MULTI_FILTER_KEYS = ['set', 'rarity', 'condition', 'language'];
 
