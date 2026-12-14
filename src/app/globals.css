@@ -897,6 +897,30 @@ body {
   }
 }
 
+/* Layout "banner": pieza ya diseñada en Figma (negro a la izquierda + foto).
+   Desktop: se ve tal cual el diseño, a la altura del hero y anclada a la
+   derecha; si la pantalla es más ancha, el negro de la página continúa el del
+   arte y si es más angosta solo se recorta negro. Sin parallax ni zoom.
+   Mobile: cover encuadrado con --focal-mobile. */
+.hero--banner {
+  background: #000;
+}
+.hero--banner .hero__pane {
+  inset: 0;
+  transform: none !important;
+}
+@media (min-width: 750px) {
+  .hero--banner .hero__pane picture {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .hero--banner .hero__img {
+    width: auto;
+    max-width: none;
+    flex: none;
+  }
+}
+
 /* Punto de enfoque por imagen (como --focal-point del tema). */
 .hero__img {
   object-position: var(--focal-mobile, center);
@@ -906,6 +930,178 @@ body {
     object-position: var(--focal, center);
   }
 }
+/* Entrada con zoom-out (como el "zoom-out" de CardLab: scale 1.3 → 1 en 1.3s
+   con easeOutExpo). Solo transform sobre la imagen: corre en el compositor,
+   no mueve el layout ni retrasa el LCP (la imagen se pinta desde el primer
+   frame, solo que agrandada). Va sobre el <img> y no sobre .hero__pane para
+   no pelearse con el transform del parallax.
+   - Hero principal (.hero--intro): CSS puro, arranca con el primer pintado,
+     sin esperar a que hidrate React.
+   - Heros más abajo (.hero--reveal): esperan a entrar en pantalla
+     (.is-inview lo pone un IntersectionObserver) y recién ahí hacen el zoom
+     y la cascada de textos. */
+.hero__img {
+  transform-origin: center;
+  backface-visibility: hidden;
+}
+.hero--intro .hero__img {
+  animation: hero-zoom-out var(--hero-zoom-duration, 1.3s) var(--ease-soft) both;
+}
+@keyframes hero-zoom-out {
+  from {
+    transform: scale(var(--hero-zoom-from, 1.3));
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.hero--reveal .hero__img {
+  transform: scale(var(--hero-zoom-from, 1.3));
+}
+.hero--reveal.is-inview .hero__img {
+  transform: scale(1);
+  transition: transform var(--hero-zoom-duration, 1.3s) var(--ease-soft);
+}
+.hero--reveal:not(.is-inview) .fade-up {
+  animation-play-state: paused;
+}
+/* En mobile el zoom se nota más (pantalla chica, imagen recortada): un poco
+   más suave para que no maree. */
+@media (max-width: 749px) {
+  .hero {
+    --hero-zoom-from: 1.2;
+    --hero-zoom-duration: 1.2s;
+  }
+}
+
+/* ==========================================================================
+   Franja de marca debajo del hero (BrandMarquee): loop horizontal infinito.
+   La pista tiene 4 copias del grupo y se desplaza -50% (2 copias): al volver
+   a 0 el contenido es idéntico, así que la vuelta no se nota.
+   ========================================================================== */
+.marquee {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+/* Bordes fundidos a negro para que las frases entren y salgan suave. */
+.marquee::before,
+.marquee::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 8%;
+  max-width: 120px;
+  pointer-events: none;
+}
+.marquee::before {
+  left: 0;
+  background: linear-gradient(to right, #000, rgba(0, 0, 0, 0));
+}
+.marquee::after {
+  right: 0;
+  background: linear-gradient(to left, #000, rgba(0, 0, 0, 0));
+}
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 70s linear infinite;
+  will-change: transform;
+}
+.marquee:hover .marquee__track {
+  animation-play-state: paused;
+}
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.marquee__item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 28px;
+  height: 52px;
+  padding-right: 28px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.82);
+}
+.marquee .marquee__brand {
+  gap: 12px;
+  color: #fff;
+}
+.marquee__logo {
+  width: 30px;
+  height: auto;
+}
+/* Misma forma que el wordmark del header: POKESHOP y debajo COAST espaciado en rojo. */
+.marquee__wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+.marquee__name {
+  font-family: theme('fontFamily.barlow');
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.marquee__name-sub {
+  margin-top: 2px;
+  padding-left: 0.55em; /* compensa el espaciado final para que quede centrado */
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.55em;
+  color: theme('colors.coast.red');
+}
+.marquee__spark {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  color: theme('colors.coast.red');
+}
+@media (min-width: 750px) {
+  .marquee__track {
+    animation-duration: 60s;
+  }
+  .marquee__item {
+    gap: 40px;
+    height: 64px;
+    padding-right: 40px;
+    font-size: 12px;
+  }
+  .marquee__logo {
+    width: 36px;
+  }
+  .marquee__name {
+    font-size: 20px;
+  }
+  .marquee__name-sub {
+    font-size: 8px;
+  }
+}
+
 .hero__shade {
   position: absolute;
   inset: 0;
@@ -1957,8 +2153,14 @@ body {
   .checkout-paybar {
     animation: none;
   }
-  .fade-up {
+  .fade-up,
+  .hero--intro .hero__img,
+  .marquee__track {
     animation: none !important;
+  }
+  .hero--reveal .hero__img {
+    transform: none !important;
+    transition: none !important;
   }
   .mega__link,
   .mega__image-wrapper,

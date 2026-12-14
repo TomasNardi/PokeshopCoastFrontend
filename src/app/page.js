@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getServices } from '@/services/container';
 import { HOME_HEROES } from '@/config/home';
 import ParallaxHero from '@/components/home/ParallaxHero';
+import BrandMarquee from '@/components/home/BrandMarquee';
 import ProductRail from '@/components/home/ProductRail';
 import ProductGrid from '@/components/product/ProductGrid';
 import { ProductGridSkeleton, ProductRailSkeleton } from '@/components/product/ProductSkeletons';
@@ -107,6 +108,7 @@ export default function HomePage() {
       <JsonLd data={organizationJsonLd()} />
       <JsonLd data={websiteJsonLd()} />
       <ParallaxHero {...mainHero} priority titleAs="h1" />
+      <BrandMarquee />
       <Suspense fallback={railSkeleton}>
         <NewArrivals />
       </Suspense>

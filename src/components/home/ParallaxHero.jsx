@@ -1,6 +1,6 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
@@ -15,13 +15,15 @@ const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : us
  * @param {object} props
  * @param {{ desktop: string, mobile?: string, alt?: string }} props.image
  * @param {'three-quarters'|'two-thirds'} [props.height]
- * @param {'cover'|'split'|'stage'} [props.layout]
+ * @param {'cover'|'split'|'stage'|'banner'} [props.layout]
  *   cover: la imagen ocupa todo el hero.
  *   stage: composición ya armada sobre negro; en desktop se ve entera
  *          (contain, anclada con focal) y en mobile se encuadra con focalMobile.
  *   split: fondo negro fijo con el texto a la izquierda y la imagen anclada a
  *          la derecha, fundida al negro con un degradado. Sirve para cambiar
  *          la imagen sin tocar el diseño: cualquier arte queda igual.
+ *   banner: pieza ya diseñada (ej. Figma) con negro a la izquierda; se ve
+ *           entera a la altura del hero, anclada a la derecha.
  */
 export default function ParallaxHero({
   image,
@@ -37,6 +39,7 @@ export default function ParallaxHero({
 }) {
   const paneRef = useRef(null);
   const frameRef = useRef(null);
+  const [inView, setInView] = useState(false);
 
   // Layout effect: si la página se abre ya scrolleada (volver atrás), la
   // posición se aplica antes del primer pintado y tampoco hay salto.
@@ -74,10 +77,31 @@ export default function ParallaxHero({
     };
   }, []);
 
+  // Heros de más abajo: el zoom-out de entrada y la cascada de textos arrancan
+  // cuando el hero asoma en pantalla (el principal lo hace solo con CSS).
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (priority || !frame) return undefined;
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setInView(true);
+        io.disconnect();
+      },
+      { threshold: 0.2 },
+    );
+    io.observe(frame);
+    return () => io.disconnect();
+  }, [priority]);
+
   return (
     <section
       ref={frameRef}
-      className={`hero hero--${height} hero--${layout} ${shade === 'strong' ? 'hero--shade-strong' : ''}`}
+      className={`hero hero--${height} hero--${layout} ${priority ? 'hero--intro' : `hero--reveal${inView ? ' is-inview' : ''}`} ${shade === 'strong' ? 'hero--shade-strong' : ''}`}
       style={{ '--focal': image.focal || 'center', '--focal-mobile': image.focalMobile || image.focal || 'center' }}
     >
       <div ref={paneRef} className="hero__pane">

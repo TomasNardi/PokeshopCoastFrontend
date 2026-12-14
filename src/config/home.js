@@ -13,9 +13,10 @@ export const HOME_HEROES = {
     // la derecha ('split'; en mobile la imagen arriba y se funde hacia abajo).
     // Charizard + Ancient Mew, upscale Real-ESRGAN x4 → 2560×1440.
     // Anteriores: /hero/pokemon-original-2016.avif, /hero/banner-pc.webp + /hero/banner-mobile.webp.
-    layout: 'split',
-    // mobile: la misma imagen a 1600 px (268 KB en vez de 667 KB; mismo encuadre).
-    image: { desktop: '/hero/pokemon-top-cards.webp', mobile: '/hero/pokemon-top-cards-mobile.webp', alt: '', focal: '50% 50%', focalMobile: '38% 50%' },
+    // PRUEBA 25/11: banner navideño de Figma ("Banner-desktop-1440x675", 1779×903), tal cual el diseño.
+    // Para volver: layout 'split' + /hero/pokemon-top-cards.webp, focal 50% 50%, focalMobile 38% 50%.
+    layout: 'banner',
+    image: { desktop: '/hero/pikachu-navidad.webp', alt: '', focal: '100% 50%', focalMobile: '60% 50%' },
   },
   secondary: {
     subtitle: 'Certificadas PSA · CGC · BGS',
@@ -28,3 +29,11 @@ export const HOME_HEROES = {
     image: { desktop: '/hero/slabs-psa.webp', alt: '', focal: '88% 50%', focalMobile: '58% 50%' },
   },
 };
+
+/** Frases de la franja animada debajo del hero principal (BrandMarquee). Cortas y concretas. */
+export const BRAND_MARQUEE_ITEMS = [
+  'Envíos a todo el país',
+  'Slabs certificados PSA · CGC · BGS',
+  'Singles, sellados y accesorios',
+  'Pagá con Mercado Pago en cuotas',
+];
