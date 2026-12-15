@@ -24,6 +24,7 @@ import LaunchPage from '@/components/launch/LaunchPage';
 import { launchLabels } from '@/config/launch';
 import { getMaintenanceState } from '@/services/site/siteStatus';
 import { headers } from 'next/headers';
+import { preconnect } from 'react-dom';
 import { isAlwaysOpen } from '@/config/alwaysOpen';
 
 // Mismas familias que unsobremas.com (Wappalyzer → Google Font API).
@@ -72,6 +73,14 @@ const BASE_METADATA = {
 
 // En mantenimiento o antes de la apertura (y en la vista previa del dueño) Google
 // no indexa: si lo hiciera, guardaría "volvemos en un rato" en vez de la tienda.
+function originOf(url) {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+}
+
 export async function generateMetadata() {
   const { status, gated, beforeLaunch } = await getMaintenanceState();
   if (!gated) return BASE_METADATA;
@@ -135,6 +144,11 @@ export default async function RootLayout({ children }) {
 
   // Las imágenes del megamenú salen de la tienda (ver config/navigation.js). Nunca rompe:
   // si una búsqueda falla, ese bloque queda sin foto.
+  // Los filtros, el carrito y la cuenta le hablan a la API desde el navegador:
+  // la conexión (DNS + TLS) queda abierta antes del primer pedido.
+  const apiOrigin = originOf(process.env.NEXT_PUBLIC_API_URL);
+  if (apiOrigin) preconnect(apiOrigin, { crossOrigin: 'anonymous' });
+
   const { catalog } = getServices();
   const [featured, menu] = await Promise.all([catalog.getFeatured(), loadMenuImages(MAIN_MENU, catalog.listMenuProducts)]);
 

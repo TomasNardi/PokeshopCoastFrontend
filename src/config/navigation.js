@@ -69,8 +69,11 @@ export const MAIN_MENU = [
     label: 'Sellado',
     href: '/tienda?category=sellados',
     links: [
-      { label: 'Booster boxes', href: '/tienda?category=sellados&search=booster' },
-      { label: 'Elite trainer boxes', href: '/tienda?category=sellados&search=elite' },
+      { label: 'Booster boxes', href: '/tienda?category=sellados&sealed_type=booster_box' },
+      { label: 'Booster packs', href: '/tienda?category=sellados&sealed_type=booster_pack' },
+      { label: 'Blisters', href: '/tienda?category=sellados&sealed_type=blister' },
+      { label: 'Elite trainer boxes', href: '/tienda?category=sellados&sealed_type=etb' },
+      { label: 'UPC', href: '/tienda?category=sellados&sealed_type=upc' },
       { label: 'Japonés', href: '/tienda?category=sellados&language=ja' },
       { label: 'Chino', href: '/tienda?category=sellados&language=zh' },
       { label: 'Todo', href: '/tienda?category=sellados' },

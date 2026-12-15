@@ -2,13 +2,13 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Check, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
-import { CATEGORIES, ORDERING_OPTIONS, categoryChangeParams, splitValues, toggleValue } from '@/domain/catalog';
+import { CATEGORIES, ORDERING_OPTIONS, SEALED_TYPES, categoryChangeParams, splitValues, toggleValue } from '@/domain/catalog';
 import { LANGUAGES } from '@/domain/productTraits';
 import { getServices } from '@/services/container';
 import { signalNavigationStart } from '@/components/layout/NavigationProgress';
 
 const SETS_PREVIEW = 8;
-const FACET_PARAMS = ['set', 'rarity', 'condition', 'language'];
+const FACET_PARAMS = ['sealed_type', 'set', 'rarity', 'condition', 'language'];
 
 const normalize = (text) => (text || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -168,6 +168,7 @@ export default function ShopFilters() {
     rarity: (v) => v,
     condition: (v) => facets?.conditions.find((c) => c.value === v)?.name || v,
     language: (v) => LANGUAGES[v]?.label || v,
+    sealed_type: (v) => SEALED_TYPES.find((t) => t.value === v)?.label || v,
   };
   const activeChips = FACET_PARAMS.flatMap((key) => selected(key).map((value) => ({ key, value, label: labelFor[key](value) })));
   // La categoría ya se ve en los botones de arriba: «Limpiar todo» aparece con algún filtro más.
@@ -177,6 +178,9 @@ export default function ShopFilters() {
   const rarities = facets?.rarities || [];
   const conditions = facets?.conditions || [];
   const languages = facets?.languages || [];
+  // Sellados: los 5 tipos siempre a la vista (con su cantidad cuando llegan las opciones).
+  const isSealed = params.get('category') === 'sellados';
+  const sealedCounts = Object.fromEntries((facets?.sealed_types || []).map((t) => [t.value, t.count]));
 
   return (
     <div className={`space-y-4 transition-opacity ${pending ? 'opacity-60' : ''}`}>
@@ -194,6 +198,28 @@ export default function ShopFilters() {
           Con stock
         </button>
       </div>
+
+      {isSealed && (
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tipo de sellado">
+          {SEALED_TYPES.map((t) => {
+            const on = selected('sealed_type').includes(t.value);
+            const count = facets ? sealedCounts[t.value] || 0 : null;
+            return (
+              <button
+                key={t.value}
+                type="button"
+                aria-pressed={on}
+                disabled={!on && count === 0}
+                onClick={() => toggleParam('sealed_type', t.value)}
+                className={`${chip(on)} inline-flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-40`}
+              >
+                {t.label}
+                {count != null && <span className={`text-[10px] tabular-nums ${on ? 'text-white/70' : 'text-uns-muted'}`}>{count}</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="relative flex flex-wrap items-center gap-2">
         <span className="mr-1 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-uns-muted">

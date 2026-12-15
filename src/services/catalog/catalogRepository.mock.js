@@ -23,6 +23,10 @@ export function filterProducts(products, filters = {}) {
     list = list.filter((p) => lower(p.certification_entity) === lower(filters.certification_entity));
   }
   if (filters.language) list = list.filter((p) => p.language === filters.language);
+  if (filters.sealed_type) {
+    const types = String(filters.sealed_type).split(',');
+    list = list.filter((p) => types.includes(p.sealed_type));
+  }
   if (filters.min_price) list = list.filter((p) => Number(p.final_price) >= Number(filters.min_price));
   if (filters.max_price) list = list.filter((p) => Number(p.final_price) <= Number(filters.max_price));
   if (String(filters.in_stock) === 'true') list = list.filter((p) => p.in_stock);
@@ -81,6 +85,7 @@ export function createMockCatalogRepository({ products = MOCK_PRODUCTS, pageSize
       rarities: [{ value: 'Rare', count: 2 }],
       conditions: [{ value: 'NM', name: 'Near Mint', count: 3 }],
       languages: [{ value: 'en', count: 3 }],
+      sealed_types: [{ value: 'etb', name: 'Elite trainer box', count: 1 }],
     }),
     getCategories: async () => MOCK_CATEGORIES,
     getConditions: async () => MOCK_CONDITIONS,

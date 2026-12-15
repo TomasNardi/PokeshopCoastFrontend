@@ -8,6 +8,7 @@ export const PRODUCT_FILTER_KEYS = [
   'condition',
   'set',
   'rarity',
+  'sealed_type',
   'certification_entity',
   'language',
   'min_price',
@@ -39,7 +40,16 @@ export const CATEGORIES = [
  * si al cambiar de categoría quedaran pegados, «Slabs» mostraría slabs que digan
  * "carpeta" (ninguno). Orden, oferta y stock sí se mantienen.
  */
-const CATEGORY_SCOPED_KEYS = ['search', 'set', 'rarity', 'condition', 'language', 'certification_entity', 'min_price', 'max_price', 'page'];
+const CATEGORY_SCOPED_KEYS = ['search', 'set', 'rarity', 'condition', 'language', 'sealed_type', 'certification_entity', 'min_price', 'max_price', 'page'];
+
+/** Tipos de sellado (pedido del dueño), en su orden. El backend filtra con ?sealed_type=etb,upc. */
+export const SEALED_TYPES = [
+  { value: 'booster_box', label: 'Booster box' },
+  { value: 'booster_pack', label: 'Booster pack' },
+  { value: 'blister', label: 'Blister' },
+  { value: 'etb', label: 'Elite trainer box' },
+  { value: 'upc', label: 'UPC' },
+];
 
 /**
  * Query string al tocar un chip de categoría: elige `slug` (o lo saca si ya
@@ -73,7 +83,7 @@ export function emptyResultLinks(filters = {}) {
 }
 
 /** Filtros de selección múltiple: viajan separados por coma (?rarity=Rare,Holo%20Rare). */
-export const MULTI_FILTER_KEYS = ['set', 'rarity', 'condition', 'language'];
+export const MULTI_FILTER_KEYS = ['set', 'rarity', 'condition', 'language', 'sealed_type'];
 
 export const splitValues = (value) => String(value || '').split(',').map((v) => v.trim()).filter(Boolean);
 

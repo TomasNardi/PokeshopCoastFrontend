@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { categoryChangeParams, emptyResultLinks } from '@/domain/catalog';
+import { categoryChangeParams, emptyResultLinks, normalizeFilters } from '@/domain/catalog';
 
 const qs = (s) => new URLSearchParams(s);
 
@@ -34,6 +34,15 @@ describe('estado vacío de la tienda', () => {
 
   it('búsqueda sola sin resultados: vuelve al catálogo', () => {
     expect(emptyResultLinks({ search: 'zzz', page: 1 })).toEqual([{ label: 'Ver todo el catálogo', href: '/tienda' }]);
+  });
+
+  it('el tipo de sellado no se arrastra a otra categoría', () => {
+    const next = categoryChangeParams(new URLSearchParams('category=sellados&sealed_type=etb,upc'), 'singles');
+    expect(next.toString()).toBe('category=singles');
+  });
+
+  it('sealed_type viaja al backend como filtro', () => {
+    expect(normalizeFilters({ category: 'sellados', sealed_type: 'booster_box' })).toMatchObject({ sealed_type: 'booster_box' });
   });
 
   it('el catálogo sin filtros no ofrece nada', () => {

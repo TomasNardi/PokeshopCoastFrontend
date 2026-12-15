@@ -5,6 +5,7 @@ import { NotificationsProvider } from '@/components/account/NotificationsProvide
 import BackForwardRefresh from './BackForwardRefresh';
 import ConsoleSignature from './ConsoleSignature';
 import CartReminderSync from './CartReminderSync';
+import IntentPrefetch from './IntentPrefetch';
 
 export default function Providers({ children }) {
   return (
@@ -13,6 +14,7 @@ export default function Providers({ children }) {
         <BackForwardRefresh />
         <ConsoleSignature />
         <CartReminderSync />
+        <IntentPrefetch />
         {children}
         <Toaster
           position="bottom-right"
