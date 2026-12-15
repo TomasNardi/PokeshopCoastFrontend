@@ -224,8 +224,14 @@ export function OrderSummary({ items, totals, discount, paymentMethod, onRedeem,
               Quitar
             </button>
           </div>
-          {discount.blocked && (
+          {discount.blocked && discount.blockedReason === 'sealed' && (
+            <p className="mt-1.5 text-coast-red-dark">Este código no aplica a productos sellados.</p>
+          )}
+          {discount.blocked && discount.blockedReason !== 'sealed' && (
             <p className="mt-1.5 text-coast-red-dark">Es para compras desde {formatPrice(discount.minTotal)}. Sumá productos o quitalo.</p>
+          )}
+          {!discount.blocked && discount.excludesSealed && (
+            <p className="mt-1.5 text-uns-muted">No aplica a productos sellados.</p>
           )}
         </div>
       )}

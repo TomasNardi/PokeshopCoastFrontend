@@ -42,7 +42,7 @@ export function certificationLabel(product) {
 }
 
 /** single | slab | sealed | accessory — decide textos y qué se muestra en la ficha. */
-const KIND_BY_CATEGORY = { singles: 'single', slabs: 'slab', sellados: 'sealed', sellado: 'sealed', accesorios: 'accessory' };
+const KIND_BY_CATEGORY = { singles: 'single', slabs: 'slab', sellados: 'sealed', sellado: 'sealed', accesorios: 'accessory', lotes: 'lot' };
 
 export function productKind(product) {
   const slug = nameOf(product?.category, 'slug');
@@ -65,6 +65,7 @@ const TRUST_LINE = {
   slab: 'La foto es del slab que recibís: certificación verificable.',
   sealed: 'Producto 100% original y sellado de fábrica.',
   accessory: 'Producto original, nuevo y sin uso.',
+  lot: 'Cada carta del lote tiene su estado detallado en la lista.',
 };
 
 /** Descripción cuando no se cargó una en el admin: corta, honesta y por tipo. */
@@ -77,6 +78,11 @@ export function defaultDescription(kind, { setName } = {}) {
       ];
     case 'accessory':
       return ['Original y nuevo. Cuidá tus cartas con la misma protección que usan los coleccionistas.'];
+    case 'lot':
+      return [
+        'Lote de cartas originales que se vende completo. Abajo está la lista con el estado, el idioma y el detalle de cada carta.',
+        'Se envía protegido, con cada carta en su funda.',
+      ];
     case 'slab':
       return [
         'Carta certificada y encapsulada: la nota y el número de certificación se pueden verificar en la web de la certificadora.',
@@ -88,6 +94,22 @@ export function defaultDescription(kind, { setName } = {}) {
         'Se envía protegida con funda y toploader.',
       ];
   }
+}
+
+/** Una carta dentro de un lote: estado, idioma y detalle listos para la tabla. */
+export function lotCardView(card) {
+  return {
+    name: card.name,
+    number: card.number || '',
+    rarity: card.rarity || '',
+    imageUrl: card.image_url || null,
+    condition: card.condition_name ? getCondition(card.condition_name) : null,
+    conditionAbbr: card.condition || '',
+    language: languageOf(card),
+    finish: isSpecialFinish(card.finish) ? finishLabel(card.finish) : '',
+    quantity: Number(card.quantity) || 1,
+    notes: card.notes || '',
+  };
 }
 
 export function productView(product) {
@@ -140,5 +162,7 @@ export function productView(product) {
     description: product.description || '',
     isOutlet: Boolean(product.is_outlet),
     damageNote: product.damage_note || '',
+    // Lote / master set: las cartas que trae, cada una con su estado.
+    lotCards: Array.isArray(product.lot_cards) ? product.lot_cards.map(lotCardView) : [],
   };
 }

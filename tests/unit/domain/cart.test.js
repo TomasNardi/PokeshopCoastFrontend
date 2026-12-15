@@ -103,3 +103,24 @@ describe('freeShippingStatus (envío gratis)', () => {
     expect(freeShippingStatus(config, 75000)).toMatchObject({ applies: false, missing: 25000 });
   });
 });
+
+describe('cupón que excluye sellados', () => {
+  it('descuenta solo sobre lo que no es sellado', async () => {
+    const { discountableSubtotal } = await import('@/domain/cart');
+    const items = [
+      { id: 1, category: 'Singles', final_price: '100000', quantity: 1 },
+      { id: 2, category: 'Sellados', final_price: '50000', quantity: 1 },
+    ];
+    const base = discountableSubtotal(items, true);
+    expect(base).toBe(100000);
+    const totals = computeTotals({ subtotal: subtotalOf(items), discountBase: base, discountPercent: 10 });
+    expect(totals.discount).toBe(10000);
+    expect(computeTotals({ subtotal: 150000, discountPercent: 10 }).discount).toBe(15000);
+  });
+
+  it('con solo sellados no descuenta nada', async () => {
+    const { discountableSubtotal } = await import('@/domain/cart');
+    const items = [{ id: 2, category: 'Sellados', final_price: '50000', quantity: 2 }];
+    expect(computeTotals({ subtotal: 100000, discountBase: discountableSubtotal(items, true), discountFixed: 5000 }).discount).toBe(0);
+  });
+});

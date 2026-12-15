@@ -14,6 +14,7 @@ import CompleteYourOrder from '@/components/product/CompleteYourOrder';
 import StickyBuyBar from '@/components/product/StickyBuyBar';
 import { Description, DetailRows, ShippingInfo } from '@/components/product/ProductInfo';
 import InfoSection from '@/components/product/InfoSection';
+import LotCards from '@/components/product/LotCards';
 import JsonLd from '@/components/seo/JsonLd';
 import { openGraph } from '@/config/seo';
 import { CertBadge, ConditionBadge, DiscountBadge, HolofoilTag, StockStatus, TraitBadges } from '@/components/product/ProductBadges';
@@ -167,6 +168,8 @@ export default async function ProductPage({ params }) {
           </div>
         </div>
       </section>
+
+      {view.lotCards.length > 0 && <LotCards cards={view.lotCards} />}
 
       <Suspense fallback={<ProductRailSkeleton title={RELATED_TITLE} />}>
         <RelatedProducts product={product} />

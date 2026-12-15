@@ -73,6 +73,16 @@ export const itemCount = (items) => items.reduce((n, item) => n + item.quantity,
 export const subtotalOf = (items) =>
   items.reduce((sum, item) => sum + toNumber(item.final_price ?? item.price_ars) * item.quantity, 0);
 
+const SEALED_CATEGORIES = new Set(['sellados', 'sellado']);
+export const isSealedLine = (item) => SEALED_CATEGORIES.has(String(item.category || '').trim().toLowerCase());
+
+/**
+ * Sobre qué parte del carrito se calcula el cupón. Con un código que excluye
+ * sellados, los sellados no suman (misma regla que el backend: services/discounts.py).
+ */
+export const discountableSubtotal = (items, excludesSealed = false) =>
+  subtotalOf(excludesSealed ? items.filter((item) => !isSealedLine(item)) : items);
+
 /**
  * Totales del checkout. Misma regla que Crack y que el backend:
  * el recargo de Mercado Pago va solo sobre los productos (después del
@@ -87,8 +97,9 @@ export const subtotalOf = (items) =>
  * @param {number} [p.cardSurchargePercent]  recargo de MP según el backoffice, para comparar
  *                                           los dos medios ("Ahorrás $X", total del otro medio)
  */
-export function computeTotals({ subtotal, discountPercent = 0, discountFixed = 0, shipping = 0, surchargePercent = 0, cardSurchargePercent = surchargePercent }) {
-  const discount = Math.min(subtotal, subtotal * (discountPercent / 100) + discountFixed);
+export function computeTotals({ subtotal, discountBase = subtotal, discountPercent = 0, discountFixed = 0, shipping = 0, surchargePercent = 0, cardSurchargePercent = surchargePercent }) {
+  const base = Math.min(subtotal, Math.max(0, discountBase));
+  const discount = base > 0 ? Math.min(base, base * (discountPercent / 100) + discountFixed) : 0;
   const afterDiscount = subtotal - discount;
   const shippingCost = shipping == null ? 0 : shipping;
   const surcharge = surchargeOn(afterDiscount, surchargePercent);

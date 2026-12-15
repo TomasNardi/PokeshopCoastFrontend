@@ -32,6 +32,7 @@ export const CATEGORIES = [
   { slug: 'slabs', name: 'Slabs', blurb: 'Certificadas PSA · CGC · BGS' },
   { slug: 'sellados', name: 'Sellados', blurb: 'Boosters, ETBs y cajas' },
   { slug: 'accesorios', name: 'Accesorios', blurb: 'Folios, sleeves y toploaders' },
+  { slug: 'lotes', name: 'Lotes', blurb: 'Master sets y lotes completos' },
 ];
 
 /**

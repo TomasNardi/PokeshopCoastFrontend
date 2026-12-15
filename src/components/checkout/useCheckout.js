@@ -8,7 +8,7 @@ import { useShipping } from './useShipping';
 import { formatPrice } from '@/domain/money';
 import { enabledPaymentMethods, getPaymentMethod } from '@/services/payments/paymentMethods';
 import { cardSurchargePercent } from '@/domain/pricing';
-import { computeTotals, freeShippingStatus, subtotalOf } from '@/domain/cart';
+import { computeTotals, discountableSubtotal, freeShippingStatus, subtotalOf } from '@/domain/cart';
 import { useCartStore } from '@/store/cartStore';
 import { useSession } from '@/components/auth/SessionProvider';
 import { readCheckoutToken as readToken, writeCheckoutToken as writeToken } from '@/services/orders/checkoutToken';
@@ -50,15 +50,20 @@ export function useCheckout() {
   const discountPercent = useCartStore((s) => s.discountPercent);
   const discountFixed = useCartStore((s) => s.discountFixed);
   const discountMinTotal = useCartStore((s) => s.discountMinTotal) || 0;
+  const discountExcludesSealed = useCartStore((s) => s.discountExcludesSealed) || false;
   const clearDiscount = useCartStore((s) => s.clearDiscount);
   // Un código con compra mínima no descuenta (ni viaja) si el carrito no llega: se avisa y se puede quitar.
+  // Lo mismo si excluye sellados y el carrito tiene solo sellados.
   const cartSubtotal = subtotalOf(items);
-  const discountBlocked = Boolean(discountCode) && cartSubtotal < discountMinTotal;
+  const discountBase = discountableSubtotal(items, discountExcludesSealed);
+  const blockedReason = !discountCode ? null
+    : cartSubtotal < discountMinTotal ? 'min'
+      : discountExcludesSealed && discountBase <= 0 ? 'sealed' : null;
   const discount = useMemo(
-    () => (discountBlocked
-      ? { code: discountCode, percent: 0, fixed: 0, minTotal: discountMinTotal, blocked: true }
-      : { code: discountCode, percent: discountPercent, fixed: discountFixed, minTotal: discountMinTotal, blocked: false }),
-    [discountCode, discountPercent, discountFixed, discountMinTotal, discountBlocked]
+    () => (blockedReason
+      ? { code: discountCode, percent: 0, fixed: 0, minTotal: discountMinTotal, base: 0, excludesSealed: discountExcludesSealed, blocked: true, blockedReason }
+      : { code: discountCode, percent: discountPercent, fixed: discountFixed, minTotal: discountMinTotal, base: discountBase, excludesSealed: discountExcludesSealed, blocked: false, blockedReason: null }),
+    [discountCode, discountPercent, discountFixed, discountMinTotal, discountBase, discountExcludesSealed, blockedReason]
   );
   const applyDiscount = useCartStore((s) => s.applyDiscount);
   const sync = useCartStore((s) => s.sync);
@@ -191,12 +196,14 @@ export function useCheckout() {
   const totals = useMemo(() => {
     const payment = getPaymentMethod(state.form.payment_method);
     const subtotal = subtotalOf(items);
-    const productsTotal = subtotal - Math.min(subtotal, subtotal * ((discount.percent || 0) / 100) + (discount.fixed || 0));
+    const base = Math.min(subtotal, discount.base ?? subtotal);
+    const productsTotal = subtotal - (base > 0 ? Math.min(base, base * ((discount.percent || 0) / 100) + (discount.fixed || 0)) : 0);
     const freeShipping = freeShippingStatus(config, productsTotal);
     // Envío: lo cotizado por Envia para la opción elegida (null = todavía sin cotizar).
     const quoted = shipping.delivery === 'pickup' ? 0 : (shipping.selected?.price ?? null);
     const totals = computeTotals({
       subtotal,
+      discountBase: discount.base ?? subtotal,
       discountPercent: discount.percent,
       discountFixed: discount.fixed,
       shipping: freeShipping.applies && quoted != null ? 0 : quoted,
@@ -205,7 +212,7 @@ export function useCheckout() {
       cardSurchargePercent: paymentMethods.length > 1 ? cardSurchargePercent(config) : 0,
     });
     return { ...totals, freeShipping };
-  }, [items, discount.percent, discount.fixed, state.form.payment_method, config, paymentMethods, shipping.delivery, shipping.selected]);
+  }, [items, discount.percent, discount.fixed, discount.base, state.form.payment_method, config, paymentMethods, shipping.delivery, shipping.selected]);
 
   const submit = async (event) => {
     event?.preventDefault();
