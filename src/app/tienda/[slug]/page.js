@@ -4,20 +4,18 @@ import { Truck, ShieldCheck, CreditCard } from 'lucide-react';
 import { getServices } from '@/services/container';
 import { defaultDescription, productView } from '@/domain/product';
 import ProductGallery from '@/components/product/ProductGallery';
-import ProductPurchase from '@/components/product/ProductPurchase';
 import ProductRail from '@/components/home/ProductRail';
 import { ProductRailSkeleton } from '@/components/product/ProductSkeletons';
 import DamageNote from '@/components/product/DamageNote';
-import PaymentPrices from '@/components/product/PaymentPrices';
 import ProductBreadcrumb from '@/components/product/ProductBreadcrumb';
 import CompleteYourOrder from '@/components/product/CompleteYourOrder';
-import StickyBuyBar from '@/components/product/StickyBuyBar';
+import { LiveDiscountBadge, LivePrices, LivePurchase, LiveStickyBuyBar, LiveStock } from '@/components/product/LiveProduct';
 import { Description, DetailRows, ShippingInfo } from '@/components/product/ProductInfo';
 import InfoSection from '@/components/product/InfoSection';
 import LotCards from '@/components/product/LotCards';
 import JsonLd from '@/components/seo/JsonLd';
 import { openGraph } from '@/config/seo';
-import { CertBadge, ConditionBadge, DiscountBadge, HolofoilTag, StockStatus, TraitBadges } from '@/components/product/ProductBadges';
+import { CertBadge, ConditionBadge, HolofoilTag, TraitBadges } from '@/components/product/ProductBadges';
 
 export const dynamic = 'force-dynamic';
 
@@ -98,7 +96,7 @@ export default async function ProductPage({ params }) {
         <div className="group min-w-0">
           <ProductGallery images={view.images} alt={view.name} effect={view.isCard ? 'tilt' : 'zoom'}>
             <div className="absolute left-5 top-5 z-10 flex flex-col items-start gap-2">
-              <DiscountBadge percent={view.discountPercent} />
+              <LiveDiscountBadge product={product} />
             </div>
           </ProductGallery>
         </div>
@@ -121,23 +119,17 @@ export default async function ProductPage({ params }) {
             </p>
           )}
 
-          <PaymentPrices
-            price={view.price}
-            compareAtPrice={view.compareAtPrice}
-            hasDiscount={view.hasDiscount}
-            inStock={view.stockStatus !== 'out'}
-            config={paymentConfig}
-          />
+          <LivePrices product={product} config={paymentConfig} />
 
           <div className="mt-5 flex flex-col items-start gap-3">
             {view.certLabel && <CertBadge label={view.certLabel} large />}
             <ConditionBadge condition={view.condition} detailed />
-            <StockStatus status={view.stockStatus} quantity={view.maxQuantity} />
+            <LiveStock product={product} />
             {view.isOutlet && <DamageNote note={view.damageNote} />}
           </div>
 
           <div id="buy-anchor" className="mt-6">
-            <ProductPurchase product={product} />
+            <LivePurchase product={product} />
           </div>
 
           <ul className="mt-5 space-y-2.5 text-[13px] text-uns-muted">
@@ -175,7 +167,7 @@ export default async function ProductPage({ params }) {
         <RelatedProducts product={product} />
       </Suspense>
 
-      <StickyBuyBar product={product} price={view.price} />
+      <LiveStickyBuyBar product={product} />
     </>
   );
 }

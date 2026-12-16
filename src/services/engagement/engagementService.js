@@ -55,6 +55,8 @@ export function createEngagementService(repository) {
       return repository.subscribe(email.trim().toLowerCase(), source);
     },
     unsubscribe: (token) => repository.unsubscribe(token),
-    getSiteConfig: () => repository.getSiteConfig().catch(() => ({ is_active: true, show_top_banner: true })),
+    /** Falla abierto; con `strict` el error se propaga. */
+    getSiteConfig: ({ strict = false } = {}) =>
+      strict ? repository.getSiteConfig() : repository.getSiteConfig().catch(() => ({ is_active: true, show_top_banner: true })),
   };
 }

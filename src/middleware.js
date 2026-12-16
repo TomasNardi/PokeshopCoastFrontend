@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { PRESENTATION_MODE } from '@/config/presentation';
 import { ALWAYS_OPEN_PATHS } from '@/config/alwaysOpen';
+import { PREVIEW_COOKIE } from '@/config/previewCookie';
 import { env } from '@/config/env';
 import { isLegacyCandidate, resolveLegacyPath } from '@/seo/legacyRedirect';
 
@@ -19,7 +20,14 @@ export async function middleware(request) {
   // El layout lee la ruta de acá: las de ALWAYS_OPEN_PATHS se ven aunque la tienda esté cerrada.
   const headers = new Headers(request.headers);
   headers.set('x-pk-path', pathname);
-  const next = () => NextResponse.next({ request: { headers } });
+  // Vista previa del dueño: su propia entrada en la CDN, para que nunca le toque
+  // (ni guarde) la página que ve el público. El parámetro es interno: la URL no cambia.
+  const next = () => {
+    if (!request.cookies.has(PREVIEW_COOKIE)) return NextResponse.next({ request: { headers } });
+    const url = request.nextUrl.clone();
+    url.searchParams.set('_vista', 'previa');
+    return NextResponse.rewrite(url, { request: { headers } });
+  };
   // /vista-previa y /acceso-desarrollo: entrar con el sitio en mantenimiento.
   if (!PRESENTATION_MODE || pathname === '/' || pathname === '/vista-previa' || pathname === '/acceso-desarrollo') return next();
   if (ALWAYS_OPEN_PATHS.includes(pathname)) return next();

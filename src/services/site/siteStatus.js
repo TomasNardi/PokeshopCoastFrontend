@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import { cookies } from 'next/headers';
+import { PREVIEW_COOKIE } from '@/config/previewCookie';
 import { env } from '@/config/env';
 import { isBeforeLaunch } from '@/config/launch';
 import { internalHeaders } from '@/services/http/internalHeaders';
@@ -22,7 +23,7 @@ const TIMEOUT_MS = 3000;
 // launchOpen false: sin backend, la apertura la decide la fecha (config/launch.js), que abre sola igual.
 const OPEN = Object.freeze({ isActive: true, launchOpen: false, maintenanceTitle: '', maintenanceMessage: '', showTopBanner: true, topBannerMessage: '', promoBanner: null });
 
-export const PREVIEW_COOKIE = 'psc_preview';
+export { PREVIEW_COOKIE };
 
 export const getSiteStatus = cache(async () => {
   const controller = new AbortController();

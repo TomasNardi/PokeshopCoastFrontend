@@ -20,6 +20,7 @@ import { PRESENTATION_MODE } from '@/config/presentation';
 import PresentationGuard from '@/components/layout/PresentationGuard';
 import NavigationProgress from '@/components/layout/NavigationProgress';
 import MaintenancePage from '@/components/layout/MaintenancePage';
+import SiteGate, { ReopenCheck } from '@/components/layout/SiteGate';
 import LaunchPage from '@/components/launch/LaunchPage';
 import { launchLabels } from '@/config/launch';
 import { getMaintenanceState } from '@/services/site/siteStatus';
@@ -125,6 +126,7 @@ export default async function RootLayout({ children }) {
       <html lang="es" className={fonts}>
         <body>
           <MaintenancePage title={status.maintenanceTitle} message={status.maintenanceMessage} />
+          <ReopenCheck />
         </body>
       </html>
     );
@@ -157,6 +159,7 @@ export default async function RootLayout({ children }) {
       <body>
         <Providers>
           <NavigationProgress />
+          {!preview && <SiteGate />}
           {preview && (
             <div className="bg-coast-red py-2 text-center text-[11px] font-bold uppercase tracking-[0.1em] text-white">
               Vista previa ·{' '}

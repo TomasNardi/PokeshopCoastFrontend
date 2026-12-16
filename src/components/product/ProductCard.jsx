@@ -1,4 +1,6 @@
+'use client';
 import Link from '@/components/ui/Link';
+import { useLiveProduct } from '@/hooks/useLiveProduct';
 import { productView } from '@/domain/product';
 import { formatPrice } from '@/domain/money';
 import ProductStage from './ProductStage';
@@ -15,9 +17,10 @@ function CardLink({ href, children, ...rest }) {
 /**
  * Card de producto: escenario crema 5:6 con la carta y tilt holo en hover,
  * título en mayúsculas, categoría gris y precio; rebajado en rojo con el
- * precio anterior tachado. Server Component: solo imagen y botón son de cliente.
+ * precio anterior tachado. Precio y stock se actualizan en vivo (useLiveProduct).
  */
-export default function ProductCard({ product, priority = false }) {
+export default function ProductCard({ product: initial, priority = false }) {
+  const product = useLiveProduct(initial);
   const view = productView(product);
   // Reverse, 1st Edition, firmada… van como insignias sobre la foto; el subtítulo queda para set y número.
   const subtitle = view.subtitle || '';

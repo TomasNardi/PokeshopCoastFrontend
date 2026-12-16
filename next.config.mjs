@@ -19,12 +19,12 @@ const mediaHosts = [imageHost(backendOrigin, '/media/**'), imageHost(process.env
  * Cache de las páginas públicas en la CDN de Vercel (los navegadores no la ven).
  *
  * Sin esto cada visita arma la página de cero en una función. Son iguales para
- * todos: el carrito, la sesión y las facetas se piden desde el navegador, y el
- * stock y el precio se vuelven a validar en vivo en el carrito y el checkout.
+ * todos: el carrito, la sesión y las facetas se piden desde el navegador. Precio y
+ * stock (useLiveProduct) y el mantenimiento (SiteGate) se corrigen en vivo.
  *
  * `fresh`: segundos sin gastar una función. `stale`: después de eso, se sirve la
- * guardada una vez más mientras se arma la nueva. Un cambio en el admin (precio,
- * mantenimiento, banners) puede tardar fresh + stale en verse; un deploy limpia todo.
+ * guardada una vez más mientras se arma la nueva. Un producto nuevo, una foto
+ * o un banner pueden tardar fresh + stale en verse; un deploy limpia todo.
  * Cuenta, carrito, checkout y links de mails NO van acá: nunca se cachean.
  */
 const CDN_CACHE = [
