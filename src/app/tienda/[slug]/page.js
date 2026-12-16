@@ -20,7 +20,18 @@ import { CertBadge, ConditionBadge, HolofoilTag, TraitBadges } from '@/component
 export const dynamic = 'force-dynamic';
 
 // generateMetadata y la página piden el mismo producto: una sola llamada a la API.
-const loadProduct = cache((slug) => getServices().catalog.getProduct(slug));
+// Un tropiezo del backend se reintenta una vez: la página queda guardada en la CDN
+// y no tiene que guardarse con el error.
+const loadProduct = cache(async (slug) => {
+  const { catalog } = getServices();
+  try {
+    return await catalog.getProduct(slug);
+  } catch (error) {
+    if (error?.status && error.status < 500) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return catalog.getProduct(slug);
+  }
+});
 // Recargo de Mercado Pago del backoffice. Se pide en paralelo con el producto
 // (no suma espera) y si falla la página sale igual, con el precio solo.
 const loadPaymentConfig = () => getServices().orders.getPaymentConfig().catch(() => null);

@@ -1,4 +1,5 @@
 import Link from '@/components/ui/Link';
+import { toParagraphs } from '@/domain/richText';
 
 /** Contenidos de los desplegables de la ficha (el desplegable es InfoSection.jsx). */
 
@@ -18,10 +19,11 @@ export function DetailRows({ rows }) {
 }
 
 export function Description({ text, fallback }) {
-  const paragraphs = text ? text.split(/\n{2,}|\r\n\r\n/).map((p) => p.trim()).filter(Boolean) : fallback;
+  const own = toParagraphs(text);
+  const paragraphs = own.length ? own : fallback;
   return (
     <div className="space-y-3 text-[14px] leading-relaxed text-coast-gray">
-      {paragraphs.map((p) => <p key={p} className="whitespace-pre-line">{p}</p>)}
+      {paragraphs.map((p, index) => <p key={index} className="whitespace-pre-line">{p}</p>)}
     </div>
   );
 }

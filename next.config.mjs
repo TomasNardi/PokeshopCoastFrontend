@@ -30,11 +30,12 @@ import { TAG_ALL, TAG_CATALOG, productTag } from './src/config/cacheTags.js';
  * aviso del backend (POST /api/revalidar) lo limpian en el momento.
  * Cuenta, carrito, checkout y links de mails NO van acá: nunca se cachean.
  */
+// Las fichas (miles, poco visitadas cada una) duran 1 hora: el backend avisa cada cambio.
 const CDN_CACHE = [
-  { source: '/', fresh: 120, stale: 180, tag: TAG_CATALOG },
-  { source: '/tienda', fresh: 120, stale: 180, tag: TAG_CATALOG },
-  { source: '/outlet', fresh: 120, stale: 180, tag: TAG_CATALOG },
-  { source: '/tienda/:slug', fresh: 300, stale: 300, tag: productTag(':slug') },
+  { source: '/', fresh: 240, stale: 60, tag: TAG_CATALOG },
+  { source: '/tienda', fresh: 240, stale: 60, tag: TAG_CATALOG },
+  { source: '/outlet', fresh: 240, stale: 60, tag: TAG_CATALOG },
+  { source: '/tienda/:slug', fresh: 3300, stale: 300, tag: productTag(':slug') },
   ...['/privacidad', '/terminos', '/envios', '/cambios-y-devoluciones'].map((source) => ({ source, fresh: 300, stale: 300 })),
 ];
 
