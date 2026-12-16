@@ -132,14 +132,15 @@ export default function SiteHeader({ menu, popularProducts = [] }) {
             </div>
           </div>
 
-          <SearchPopdown open={header.searchOpen} onClose={header.closeSearch} popularProducts={popularProducts} />
+          {/* Ocultos hasta que se tocan: no se arman en el servidor en cada página (los links ya están en el menú). */}
+          {hydrated && <SearchPopdown open={header.searchOpen} onClose={header.closeSearch} popularProducts={popularProducts} />}
         </header>
       </div>
 
       {/* Oscurece la página detrás del megamenú / búsqueda (hover__bg del tema). */}
       <div className={`header-underlay ${header.isMenuActive ? 'is-visible' : ''}`} onClick={header.closeAll} aria-hidden="true" />
 
-      <MobileDrawer menu={menu} open={header.drawerOpen} onClose={header.closeDrawer} accountHref={accountHref} />
+      {hydrated && <MobileDrawer menu={menu} open={header.drawerOpen} onClose={header.closeDrawer} accountHref={accountHref} />}
     </>
   );
 }

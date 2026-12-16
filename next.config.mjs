@@ -15,6 +15,8 @@ function imageHost(url, pathname) {
 const backendOrigin = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1').replace(/\/api\/v1\/?$/, '');
 const mediaHosts = [imageHost(backendOrigin, '/media/**'), imageHost(process.env.NEXT_PUBLIC_MEDIA_URL, '/**')].filter(Boolean);
 
+import { TAG_ALL, TAG_CATALOG, productTag } from './src/config/cacheTags.js';
+
 /**
  * Cache de las páginas públicas en la CDN de Vercel (los navegadores no la ven).
  *
@@ -24,22 +26,26 @@ const mediaHosts = [imageHost(backendOrigin, '/media/**'), imageHost(process.env
  *
  * `fresh`: segundos sin gastar una función. `stale`: después de eso, se sirve la
  * guardada una vez más mientras se arma la nueva. Un producto nuevo, una foto
- * o un banner pueden tardar fresh + stale en verse; un deploy limpia todo.
+ * o un banner pueden tardar fresh + stale en verse; un deploy o un
+ * aviso del backend (POST /api/revalidar) lo limpian en el momento.
  * Cuenta, carrito, checkout y links de mails NO van acá: nunca se cachean.
  */
 const CDN_CACHE = [
-  { source: '/', fresh: 120, stale: 180 },
-  { source: '/tienda', fresh: 120, stale: 180 },
-  { source: '/outlet', fresh: 120, stale: 180 },
-  { source: '/tienda/:slug', fresh: 300, stale: 300 },
+  { source: '/', fresh: 120, stale: 180, tag: TAG_CATALOG },
+  { source: '/tienda', fresh: 120, stale: 180, tag: TAG_CATALOG },
+  { source: '/outlet', fresh: 120, stale: 180, tag: TAG_CATALOG },
+  { source: '/tienda/:slug', fresh: 300, stale: 300, tag: productTag(':slug') },
   ...['/privacidad', '/terminos', '/envios', '/cambios-y-devoluciones'].map((source) => ({ source, fresh: 300, stale: 300 })),
 ];
 
-const cdnCacheHeaders = CDN_CACHE.map(({ source, fresh, stale }) => ({
+const cdnCacheHeaders = CDN_CACHE.map(({ source, fresh, stale, tag }) => ({
   source,
   // Vista previa del dueño (cookie de siteStatus.js): su versión nunca se guarda para el público.
   missing: [{ type: 'cookie', key: 'psc_preview' }],
-  headers: [{ key: 'Vercel-CDN-Cache-Control', value: `s-maxage=${fresh}, stale-while-revalidate=${stale}` }],
+  headers: [
+    { key: 'Vercel-CDN-Cache-Control', value: `s-maxage=${fresh}, stale-while-revalidate=${stale}` },
+    { key: 'Vercel-Cache-Tag', value: [TAG_ALL, tag].filter(Boolean).join(',') },
+  ],
 }));
 
 /** @type {import('next').NextConfig} */
