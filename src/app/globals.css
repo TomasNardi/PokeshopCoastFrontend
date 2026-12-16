@@ -1109,6 +1109,22 @@ body {
     linear-gradient(to top, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 55%),
     linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0) 22%);
 }
+/* Nieve (HeroSnow): sobre la imagen y la sombra, debajo del texto (z-index 2).
+   Aparece suave para no cortar el zoom de entrada. */
+.hero__snow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: hero-snow-in 1.2s ease-out both;
+}
+@keyframes hero-snow-in {
+  from {
+    opacity: 0;
+  }
+}
 /* Sombra fuerte para fondos muy cargados (ej. collage de cartas):
    oscurece todo un poco y bastante más donde va el texto. */
 .hero--shade-strong .hero__shade {

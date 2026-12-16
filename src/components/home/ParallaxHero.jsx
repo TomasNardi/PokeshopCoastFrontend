@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import HeroSnow from './HeroSnow';
 
 const SPEED = 0.35;
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -24,6 +25,7 @@ const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : us
  *          la imagen sin tocar el diseño: cualquier arte queda igual.
  *   banner: pieza ya diseñada (ej. Figma) con negro a la izquierda; se ve
  *           entera a la altura del hero, anclada a la derecha.
+ * @param {boolean} [props.snow] nieve cayendo sobre la imagen, detrás del texto.
  */
 export default function ParallaxHero({
   image,
@@ -34,6 +36,7 @@ export default function ParallaxHero({
   titleSize = 'large',
   layout = 'cover',
   shade = 'default',
+  snow = false,
   priority = false,
   titleAs: Title = 'h2',
 }) {
@@ -117,6 +120,7 @@ export default function ParallaxHero({
         </picture>
       </div>
       <div className="hero__shade" aria-hidden="true" />
+      {snow && <HeroSnow />}
       <div className="hero__content">
         {subtitle && <p className="hero__subtitle fade-up" style={{ '--delay': '0.15s' }}>{subtitle}</p>}
         <Title className={`hero__title ${titleSize === 'xl' ? 'hero__title--xl' : ''} fade-up`} style={{ '--delay': '0.3s' }}>{title}</Title>

@@ -16,6 +16,8 @@ export const HOME_HEROES = {
     // PRUEBA 25/11: banner navideño de Figma ("Banner-desktop-1440x675", 1779×903), tal cual el diseño.
     // Para volver: layout 'split' + /hero/pokemon-top-cards.webp, focal 50% 50%, focalMobile 38% 50%.
     layout: 'banner',
+    // Nieve navideña (HeroSnow). Pasadas las fiestas: false o borrar la línea.
+    snow: true,
     image: { desktop: '/hero/pikachu-navidad.webp', alt: '', focal: '100% 50%', focalMobile: '60% 50%' },
   },
   secondary: {
