@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 
 /**
  * Logo tipográfico (el logo del cliente no se usa). Toma el color del header

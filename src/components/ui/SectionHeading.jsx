@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 
 export default function SectionHeading({ title, href, linkLabel = 'Ver todo' }) {
   return (

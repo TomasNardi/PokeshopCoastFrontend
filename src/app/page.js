@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { getServices } from '@/services/container';
 import { HOME_HEROES } from '@/config/home';
 import ParallaxHero from '@/components/home/ParallaxHero';

@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import toast from 'react-hot-toast';
 import { MailCheck, PackageCheck } from 'lucide-react';
 import { getServices } from '@/services/container';

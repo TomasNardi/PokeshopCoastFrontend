@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { CONTACT } from '@/config/site';
 import WhatsappIcon from '@/components/layout/WhatsappIcon';

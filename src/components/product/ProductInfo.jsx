@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 
 /** Contenidos de los desplegables de la ficha (el desplegable es InfoSection.jsx). */
 

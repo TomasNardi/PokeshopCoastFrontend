@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { productView } from '@/domain/product';
 import { formatPrice } from '@/domain/money';
 import ProductStage from './ProductStage';

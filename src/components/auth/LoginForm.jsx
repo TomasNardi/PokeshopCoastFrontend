@@ -2,7 +2,7 @@
 import { hasPendingOrderClaims, readGuestEmail } from '@/domain/guestSignup';
 import { useEffect, useState } from 'react';
 import { PackageCheck } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { getServices } from '@/services/container';

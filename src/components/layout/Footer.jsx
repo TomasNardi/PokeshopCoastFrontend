@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { CONTACT, SITE } from '@/config/site';
 import { CATEGORIES } from '@/domain/catalog';
 import BrandLogo from './BrandLogo';

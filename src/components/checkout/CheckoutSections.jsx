@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { ChevronDown } from 'lucide-react';
 import Field from '@/components/ui/Field';
 import { formatPrice } from '@/domain/money';

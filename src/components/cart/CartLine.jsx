@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { formatPrice } from '@/domain/money';
 import { getMaxQuantity } from '@/domain/product';

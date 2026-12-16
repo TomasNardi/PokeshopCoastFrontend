@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { usePathname } from 'next/navigation';
 import { Bell, LayoutGrid, LogOut, MapPin, Package, UserRound } from 'lucide-react';
 import RequireSession from '@/components/auth/RequireSession';

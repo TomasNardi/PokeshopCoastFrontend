@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import Image from 'next/image';
 
 /** Logo de la marca (public/brand/pokeshop-logo.png, 190×192). Hoy solo en el pie. */

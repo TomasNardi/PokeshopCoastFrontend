@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { Bell, CheckCheck } from 'lucide-react';
 import { timeAgo } from '@/domain/orders';
 import Button from '@/components/ui/Button';

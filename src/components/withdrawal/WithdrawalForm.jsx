@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { CheckCircle2, Copy } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { getServices } from '@/services/container';

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { Check, ChevronRight, MapPin, Phone, UserRound } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { getServices } from '@/services/container';

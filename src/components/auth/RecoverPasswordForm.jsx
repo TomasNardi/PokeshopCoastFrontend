@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { getServices } from '@/services/container';
 import { AUTH_ROUTES } from '@/services/auth/authService';
 import Field from '@/components/ui/Field';

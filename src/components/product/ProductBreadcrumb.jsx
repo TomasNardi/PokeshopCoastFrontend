@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { ChevronRight } from 'lucide-react';
 import { absoluteUrl } from '@/config/seo';
 import JsonLd from '@/components/seo/JsonLd';

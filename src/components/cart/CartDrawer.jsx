@@ -6,7 +6,7 @@ import { formatPrice } from '@/domain/money';
 import { buttonClass } from '@/components/ui/Button';
 import { useHydrated } from '@/hooks/useHydrated';
 import { getServices } from '@/services/container';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import CartLine from './CartLine';
 
 export default function CartDrawer() {

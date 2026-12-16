@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { AlertCircle, ArrowLeft, Check, Clock, Copy, ExternalLink, MapPin, MessageCircle, RotateCcw, Store, Truck } from 'lucide-react';
 import { getServices } from '@/services/container';
 import { useAsync } from '@/hooks/useAsync';

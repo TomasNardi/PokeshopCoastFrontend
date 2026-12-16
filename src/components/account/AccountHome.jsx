@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { ArrowRight, Bell, MapPin, Package, ShoppingBag } from 'lucide-react';
 import { getServices } from '@/services/container';
 import { useAsync } from '@/hooks/useAsync';

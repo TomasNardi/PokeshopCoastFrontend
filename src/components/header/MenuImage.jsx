@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 
 /**
  * Bloque con imagen del megamenú: producto flotando sobre el gris del

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 
 /** Botones del tema: rectos, Roboto 700 12px, mayúsculas, tracking 0.075em. */
 const VARIANTS = {

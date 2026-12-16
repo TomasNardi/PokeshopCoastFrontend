@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 
 /**
  * Detalle del daño de un producto outlet. Va siempre a la vista en la ficha:
