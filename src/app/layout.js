@@ -1,4 +1,4 @@
-import { Barlow_Condensed, Roboto, Roboto_Condensed } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { SITE, TOP_BANNER_MESSAGE } from '@/config/site';
 import { GOOGLE_SITE_VERIFICATION, SHARE_IMAGE, openGraph } from '@/config/seo';
@@ -29,15 +29,30 @@ import { preconnect } from 'react-dom';
 import { isAlwaysOpen } from '@/config/alwaysOpen';
 
 // Mismas familias que unsobremas.com (Wappalyzer → Google Font API).
-const roboto = Roboto({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-roboto', display: 'swap' });
-const robotoCondensed = Roboto_Condensed({
-  subsets: ['latin'],
-  weight: ['700'],
-  style: ['normal', 'italic'],
+// Archivos propios (src/app/fonts): con next/font/google cada build los bajaba de
+// Google, y cuando Google cambió el formato de una URL el deploy falló.
+const roboto = localFont({
+  src: [
+    { path: './fonts/roboto-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/roboto-500.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/roboto-700.woff2', weight: '700', style: 'normal' },
+  ],
+  variable: '--font-roboto',
+  display: 'swap',
+});
+const robotoCondensed = localFont({
+  src: [
+    { path: './fonts/roboto-condensed-700.woff2', weight: '700', style: 'normal' },
+    { path: './fonts/roboto-condensed-700-italic.woff2', weight: '700', style: 'italic' },
+  ],
   variable: '--font-roboto-condensed',
   display: 'swap',
 });
-const barlowCondensed = Barlow_Condensed({ subsets: ['latin'], weight: ['700'], variable: '--font-barlow-condensed', display: 'swap' });
+const barlowCondensed = localFont({
+  src: [{ path: './fonts/barlow-condensed-700.woff2', weight: '700', style: 'normal' }],
+  variable: '--font-barlow-condensed',
+  display: 'swap',
+});
 
 export const viewport = {
   themeColor: '#FCFCFC',
