@@ -30,13 +30,17 @@ import { TAG_ALL, TAG_CATALOG, productTag } from './src/config/cacheTags.js';
  * aviso del backend (POST /api/revalidar) lo limpian en el momento.
  * Cuenta, carrito, checkout y links de mails NO van acá: nunca se cachean.
  */
-// Las fichas (miles, poco visitadas cada una) duran 1 hora: el backend avisa cada cambio.
+// Con el aviso del backend los cambios se ven en segundos; estos tiempos son solo
+// la red de seguridad por si un aviso se pierde. Las fichas duran más porque son
+// miles y cada una se visita poco: con menos tiempo casi nunca se reutilizan.
+const HOUR = 3600;
+const LISTING = { fresh: HOUR - 300, stale: 300, tag: TAG_CATALOG };
 const CDN_CACHE = [
-  { source: '/', fresh: 240, stale: 60, tag: TAG_CATALOG },
-  { source: '/tienda', fresh: 240, stale: 60, tag: TAG_CATALOG },
-  { source: '/outlet', fresh: 240, stale: 60, tag: TAG_CATALOG },
-  { source: '/tienda/:slug', fresh: 3300, stale: 300, tag: productTag(':slug') },
-  ...['/privacidad', '/terminos', '/envios', '/cambios-y-devoluciones'].map((source) => ({ source, fresh: 300, stale: 300 })),
+  { source: '/', ...LISTING },
+  { source: '/tienda', ...LISTING },
+  { source: '/outlet', ...LISTING },
+  { source: '/tienda/:slug', fresh: 24 * HOUR, stale: 300, tag: productTag(':slug') },
+  ...['/privacidad', '/terminos', '/envios', '/cambios-y-devoluciones'].map((source) => ({ source, fresh: HOUR, stale: 300 })),
 ];
 
 const cdnCacheHeaders = CDN_CACHE.map(({ source, fresh, stale, tag }) => ({
@@ -48,6 +52,17 @@ const cdnCacheHeaders = CDN_CACHE.map(({ source, fresh, stale, tag }) => ({
     { key: 'Vercel-Cache-Tag', value: [TAG_ALL, tag].filter(Boolean).join(',') },
   ],
 }));
+
+/**
+ * Archivos de /public: sin esto el navegador los vuelve a pedir en cada
+ * navegación (hubo celulares con miles de pedidos del favicon en un día).
+ * Si se cambia uno, conviene cambiarle el nombre.
+ */
+const BROWSER_CACHE = 'public, max-age=604800, stale-while-revalidate=86400';
+const staticHeaders = [
+  '/:file(favicon.ico|favicon-96x96.png|apple-touch-icon.png|web-app-manifest-192x192.png|web-app-manifest-512x512.png|site.webmanifest)',
+  '/:folder(brand|brands|flags|hero|insignias|maintenance|payments|products)/:path*',
+].map((source) => ({ source, headers: [{ key: 'Cache-Control', value: BROWSER_CACHE }] }));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -77,6 +92,7 @@ const nextConfig = {
         ],
       },
       ...cdnCacheHeaders,
+      ...staticHeaders,
     ];
   },
 

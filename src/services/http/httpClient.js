@@ -1,6 +1,8 @@
 import { ApiError, NETWORK_MESSAGE } from './ApiError';
 import { internalHeaders } from './internalHeaders';
 
+const RETRY_MS = 400;
+
 /**
  * Cliente HTTP mínimo sobre fetch. Todos los repositorios HTTP lo reciben por
  * parámetro (inyección), así en los tests se le pasa otra baseUrl o se
@@ -11,7 +13,7 @@ import { internalHeaders } from './internalHeaders';
  * @param {() => Promise<Record<string,string>>|Record<string,string>} [options.getHeaders] headers dinámicos (token)
  */
 export function createHttpClient({ baseUrl, getHeaders = () => ({}) }) {
-  async function request(path, { method = 'GET', body, headers = {}, ...init } = {}) {
+  async function send(path, { method = 'GET', body, headers = {}, ...init } = {}) {
     const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
     const dynamicHeaders = (await getHeaders()) || {};
 
@@ -39,6 +41,22 @@ export function createHttpClient({ baseUrl, getHeaders = () => ({}) }) {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw ApiError.fromResponse(res.status, data);
     return data;
+  }
+
+  /**
+   * En el servidor, un GET que falla por red o 5xx se reintenta una vez: la
+   * página que se arma queda guardada en la CDN y no tiene que guardarse con
+   * el error. En el navegador no (KeepLoading ya reintenta).
+   */
+  async function request(path, init = {}) {
+    try {
+      return await send(path, init);
+    } catch (error) {
+      const canRetry = typeof window === 'undefined' && (init.method || 'GET') === 'GET' && error instanceof ApiError && (error.status === 0 || error.status >= 500);
+      if (!canRetry) throw error;
+      await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
+      return send(path, init);
+    }
   }
 
   return {
